@@ -436,6 +436,7 @@ class HorizontalScrollBarDecorator extends WindowDecorator {
   }
 }
 ```
+```java
 // Decorator Pattern Example
 public class DecoratedWindowTest {
   public static void main(String[] args) {
@@ -447,21 +448,22 @@ public class DecoratedWindowTest {
   }
 }
 ```
+
 ```
 윈도우에 대한 인터페이스(interface Window)와 클래스(class SimpleWindow),  
 그리고 수직 스크롤바가 있는 윈도우 클래스(class VerticalScrollBarDecorator), <- 데코레이터  
 수평 스크롤바가 있는 윈도우 클래스(class HorizontalScrollBarDecorator) <- 데코레이터
 ```
 
-**기존 윈도우(Simple Window) 클래스를 감싸(implements) 스크롤이 추가된 클래스를 새로 재정의함  
-(기존 클래스에 장식(데코레이팅)된 형태로 클래스를 정의**
+** 기존 윈도우(Simple Window) 클래스를 감싸(implements) 스크롤이 추가된 클래스를 새로 재정의함  
+(기존 클래스에 장식(데코레이팅)된 형태로 클래스를 정의 **
 
 - 데코레이터 패턴의 단점  
   : 잡다한 클래스가 많아지고, 겹겹이 에워싼 형태의 구조로 구조가 복잡해지면 객체의 정체를 알기 어려움
 - 데코레이터 패턴의 장점  
   : 기존 코드는 수정하지 않고, 확장 및 추가가 가능함
 
-'''
+```
 패턴의 종류에는 옵저버패턴, 데코레이터 패턴, 프록시 패턴, 팩토리 패턴, 싱글톤 패턴, 커맨드 패턴, 어댑터 패턴,  
 퍼사드 패턴, 템플릿 패턴 등등 다양하며 좀 더 알고 싶은 경우 Head First Design Patterns(에릭 프리먼) 읽어보자
-'''
+```
