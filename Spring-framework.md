@@ -380,3 +380,9 @@ Spring 공부
 ```
 위의 2가지 패턴의 차이점은 프록시의 경우는 실제 실행될 타깃을 확장하거나 기능을 추가하는 것이 아니라, 단지 타깃에 접근하는 방법 자체를 프록시를 통하여 가능하게 하는 것이고, 데코레이터는 실행 타깃의 확장을 의미함
 ```
+ - 데코레이터 패턴에 대한 예제 코드
+```java
+//Windows Interface & Simple Window Class
+interface Window{
+\tpublic
+```
