@@ -51,12 +51,15 @@ Spring 공부
 	: IoC(Inversion of Control)
 	: AOP(Aspect-Oriented Programming) & AOP Proxy
 	: AOP in Spring
+
  - 주요 구성 요소
-	: IoC / DI
-	: AOP
-	: PSA
-	#POJO : 경량의 자바 객체, 별도로 종속되지 않는 자바 객체 Ex)JavaBean : 기본 생성자와 멤버 필드에 접근할 수 있는 getter/setter 메소드를 가진 serializable(직렬화가능한) 객체
-	#PSA(Portable Service Abstractions; 서비스 추상화) : 성격이 비슷한 여러 종류의 기술을 추상화하고 이를 일관된 방법으로 사용할 수 있도록 지원, 높은 응집도와 낮은 결합도
+   - IoC / DI
+   - AOP
+   - PSA
+
+ - POJO : 경량의 자바 객체, 별도로 종속되지 않는 자바 객체 Ex)JavaBean : 기본 생성자와 멤버 필드에 접근할 수 있는 getter/setter 메소드를 가진 serializable(직렬화가능한) 객체
+
+ - PSA(Portable Service Abstractions; 서비스 추상화) : 성격이 비슷한 여러 종류의 기술을 추상화하고 이를 일관된 방법으로 사용할 수 있도록 지원, 높은 응집도와 낮은 결합도
 	
 2-2. DI(Dependency Injection; 의존성 주입)
 
@@ -65,10 +68,12 @@ Spring 공부
  - 분리/도킹(부착)형으로 개발을 하게 되면 각 객체간의 결합도를 낮출 수 있으며, DI를 사용하는 목적이 이런 결합도를 낮추기 위함
  
  - 종류 
+
 	: Setter Injection(세터 주입)
 		B b = new B();
 		A a = new A();
 		a.setB(b);
+
 	: Construction Injection(생성자 주입)
 		B b = new B();
 		A a = new A(b);
@@ -93,27 +98,33 @@ Spring 공부
 	class : 생성할 클래스
 	constructor-arg : 초기값 설정(생성자 함수 사용)
 	property : 초기값 설정(Setter 함수 사용)
+
 	1) 이름이 record인 빈 객체 생성 / 별명이 4개 : r1, r2, r3, r4 / SprRecord 클래스 객체 생성.
 	초기값으로 kor라는 프로퍼티에 20값 대입(set 함수가 존재해야 위와같은 프로퍼티 설정이 가능)
+
 	<bean id = "record" name = "r1, r2, r3, r4" class = "di.SprRecord">
 		<property name = "kor" value = "20"></property>
 	</bean>
 	
 	2) 이름이 record인 빈 객체 생성 / 생성자(인자가 하나인)를 통해서 값 대입 & 생성.
+
 	<bean id = "record" name = "r1, r2, r3, r4" calss = "di.SprRecord">
 		<constructor-arg value = "20"></constructor-arg>
 	</bean>
 	
 	3) 생성자 중에서 kor 값을 입력받는 생성자를 통해서 20값 대입하고, 생성.
+
 	<bean id = "record" name="r1, r2, r3, r4" class="di.SprRecord">
 		<constructor-arg name = "kor" value = "20"></constructor-arg>
 	</bean>
 	
 	4) 3개의 인자를 받는 생성자를 통해 kor = 50, eng = 60, math = 70 대입 & 생성
+
 	<bean id = "record" name = "r1, r2, r3, r4" class = "di.SprRecord"
 		p:kor = "50" p:eng = "60" p:math = "70">
 		
 	5) 생성된 record 객체를 set함수를 통해 프로퍼티에 저장하고 SprRecordView를 생성
+
 	<bean id = "view" class = "di.SprRecordView">
 		<property name = "record" ref = "record"></property>
 	</bean>
@@ -184,12 +195,14 @@ Spring 공부
 	
 4. 스프링의 핵심 개념 AOP
 
-4-1. Aspect Oriented Programming(관점 지향 프로그래밍)의 의미는?	
+4-1. Aspect Oriented Programming(관점 지향 프로그래밍)의 의미는?
+
 	: Aspect를 만드는 프로그램 방법
 	: Aspect 지향 프로그램
 	: 전통적인 객체지향기술의 설계방법으로는 독립적인 모듈화가 불가능한 트랜잭션 경계설정과 같은 부가 기능을 어떻게 모듈화 할 것인가
 	 -> “트랜잭션(핵심 기능과 부가 기능)의 분리”
 	: 횡단 관심사와 이에 영향 받는 객체간의 결합도를 낮추는 것
+
  - AOP(관점 지향 프로그래밍)은 왜 사용하는가?
 	: 주 업무가 아닌 부가적인 업무가 강한 응집력을 가지고 있는 경우, 소스 관리 및 개발 업무 진행이 복잡해지고, 어려워 짐
 	: 즉 서비스 추상화가 어려워 짐, 이러한 문제를 해결하기 위한 프로그래밍 기법으로 OOP(Object Oriented Programming)의 보완적 개념
