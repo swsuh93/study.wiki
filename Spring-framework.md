@@ -1,7 +1,9 @@
 Spring 공부
 
 1. 스프링 기본 개념
+
 1.1 Spring Framework
+
  - 자바 플랫폼을 위한 오픈소스 애플리케이션 프레임워크
  - 자바 엔터프라이즈 개발을 편하게 해주는 오픈소스 경량급 애플리케이션 프레임워크
  - 자바 개발을 위한 프레임워크로 종속 객체를 생성해주고, 조립해주는 도구
@@ -10,6 +12,7 @@ Spring 공부
  #Framework : 개발할 때 설계 기본이 되는 뼈대나 구조 / 환경(문제 영역을 해결한 재사용, 확장 가능한 라이브러리)
  
 1.2 스프링 특징(https://ko.wikipedia.org/wiki/%EC%8A%A4%ED%94%84%EB%A7%81_%ED%94%84%EB%A0%88%EC%9E%84%EC%9B%8C%ED%81%AC)
+
  - 크기와 부하의 측면에서 경량
  - 제어 역행(IoC:Inversion of Control)이라는 기술을 통해 애플리케이션의 느슨한 결합을 도모
  - 관점지향(AOP) 프로그래밍을 위한 풍부한 지원을 함
@@ -27,6 +30,7 @@ Spring 공부
   :  트랜잭션이나 로깅, 보안과 같이 여러 모듈에서 공통적으로 사용하는 기능의 경우 해당 기능을 분리하여 관리할 수 있다
 
 1.3 주요 모듈
+
  - 제어 반전 컨테이너
  - 관점 지향 프로그래밍 프레임워크
  - 데이터 액세스 프레임워크
@@ -35,11 +39,14 @@ Spring 공부
  - 배치 프레임워크(Quartz)
   
 1.4 스프링 역사
+
  - 로드 존슨이 자신의 JAVA 개발 경험과 노하우를 기반으로 출판한 책(Expert One-on-One J2EE Design and Development)에 샘플 프레임워크를 만들어서 저서에 실었는데, 이것이 차후 스프링이란 자바 표준 프레임워크로 발전하게 됨(2003년 6월 최초 아파치 2.0 라이선스로 공개, 2004년 3월 1.0 버전 release)
 
  
 2. 주요 구성 요소 & DI
+
 2-1. 스프링의 핵심 개념
+
 	: DI(Dependency Injection)
 	: IoC(Inversion of Control)
 	: AOP(Aspect-Oriented Programming) & AOP Proxy
@@ -52,6 +59,7 @@ Spring 공부
 	#PSA(Portable Service Abstractions; 서비스 추상화) : 성격이 비슷한 여러 종류의 기술을 추상화하고 이를 일관된 방법으로 사용할 수 있도록 지원, 높은 응집도와 낮은 결합도
 	
 2-2. DI(Dependency Injection; 의존성 주입)
+
  - 일체형 : HAS-A관계, A가 B를 생성자에서 생성하는 관계
  - 분리 / 도킹(부착)형 : Association 관계, A객체가 다른 녀석이 만든 B객체를 사용
  - 분리/도킹(부착)형으로 개발을 하게 되면 각 객체간의 결합도를 낮출 수 있으며, DI를 사용하는 목적이 이런 결합도를 낮추기 위함
@@ -113,8 +121,10 @@ Spring 공부
 	: 값을 대입하는 경우 value / 참조(레퍼런스)를 대입하는 경우 ref 사용
 	
 3. 스프링의 핵심 개념 IoC
+
 3-1. IoC 컨테이너(스프링 컨테이너)
 	: 제어의 역전 - 외부(컨테이너)에서 제어를 함.
+
  - 빈(Bean)
 	: 스프링이 제어권을 가지고 직접 만들고 관계를 부여하는 오브젝트
  - 빈 팩토리(Bean Factory)
@@ -173,6 +183,7 @@ Spring 공부
 	: DNS 서버 같은 개념
 	
 4. 스프링의 핵심 개념 AOP
+
 4-1. Aspect Oriented Programming(관점 지향 프로그래밍)의 의미는?	
 	: Aspect를 만드는 프로그램 방법
 	: Aspect 지향 프로그램
@@ -230,26 +241,27 @@ Spring 공부
 
 5-3. 프록시 구현
 	: 사칙 연산을 위한 인터페이스(interface)와 실제 기능을 구현한 클래스(Class) 정의
+
 	//인터페이스
-	public interface Calculator{
+	public interface Calculator {
 		public int add(int x, int y);
 		public int subtract(int x, int y);
 		...
 	}
 	//클래스
-	public calss myCalculator implemnts Calculator{
+	public class myCalculator implemnts Calculator {
 		@Override
-		public int add(int x, int y){
+		public int add(int x, int y) {
 			return x+y; // 주 업무
 		}
 		@Override
-		public int subtract(int x, int y){
+		public int subtract(int x, int y) {
 			return x-y;
 		}
 		...
 	}
 	//실제 위의 사칙연산 클래스의 사용하는 예제 코드
-	public static void main(String[] args){
+	public static void main(String[] args) {
 		Calculator cal = new myCalculator(); //다형성
 		System.out.println(cal.add(3,4)); //add 메서드 호출
 	}
@@ -257,15 +269,15 @@ Spring 공부
 	: 주 업무 에 시간측정을 위한 보조 업무를 추가하게 되면 사칙연산 메서드 모두에 추가해야 한다 -> 보조 업무를 프록시(Proxy)에게 넘긴다
 	
 	//보조 업무를 처리할 프록시 클래스 정의
-	public class LogPrintHandler implements InvocationHandler{//프록시 클래스(핸들러)
+	public class LogPrintHandler implements InvocationHandler { //프록시 클래스(핸들러)
 		private Object target; //객체에 대한 정보
 		
-		public LogPrintHandler(Object target){ //생성자
+		public LogPrintHandler(Object target) { //생성자
 			this.target = target;
 		}
 		
 		@Override
-		public Object invoke(Object proxy, Method method, Object[] args) throws Throwable{
+		public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
 			Log log = LogFactory.getLog(this.getCalss());
 			StopWatch sw = new StopWatch();
 			sw.start();
@@ -276,10 +288,10 @@ Spring 공부
 			result result;
 		}
 		
-		public static void main(String[] args){
+		public static void main(String[] args) {
 			Calculator cal = new MyCalculator();
 			
-			Calculator proxy_cal = (Calculator) Proxy.newProxyInstance{
+			Calculator proxy_cal = (Calculator) Proxy.newProxyInstance {
 				cal.getClass().getClassLoader(),
 				cal.getClass().getInterfaces(),
 				new LogPrintHandler(cal));
@@ -301,6 +313,7 @@ Spring 공부
 	
 6. Dynamic Proxy(동적 프록시)
 	: AOP를 구현하기 위해 사용되는 프록시의 개념은 상당히 유용한 면이 있지만, 단점도 가지고 있음
+
  - 프록시의 단점
 	1. 매번 새로운 클래스 정의 필요
 		: 실제 프록시 클래스는 실제 구현 클래스와 동일한 형태를 가지고 있기 때문에 구현 클래스의 interface를 모두 구현해야 함
