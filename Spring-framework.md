@@ -260,7 +260,7 @@ Spring 공부
 
 5-3. 프록시 구현  
 	: 사칙 연산을 위한 인터페이스(interface)와 실제 기능을 구현한 클래스(Class) 정의
-
+```java
 	//인터페이스
 	public interface Calculator {
 		public int add(int x, int y);
@@ -284,9 +284,9 @@ Spring 공부
 		Calculator cal = new myCalculator(); //다형성
 		System.out.println(cal.add(3,4)); //add 메서드 호출
 	}
-	
+```	
 	: 주 업무 에 시간측정을 위한 보조 업무를 추가하게 되면 사칙연산 메서드 모두에 추가해야 한다 -> 보조 업무를 프록시(Proxy)에게 넘긴다  
-	
+```java
 	//보조 업무를 처리할 프록시 클래스 정의
 	public class LogPrintHandler implements InvocationHandler { //프록시 클래스(핸들러)
 		private Object target; //객체에 대한 정보
@@ -324,7 +324,7 @@ Spring 공부
 		getClass().getClassLoader(), //동적으로 생성되는 다이내믹프록시 클래스의 로딩에 사용할 클래스 로더
 		new Class[] {Hello.calss}, //구현할 인터페이스
 		new UppercaseHandler(new HelloTarget())); //부가기능과 위임코드를 담은 핸들러
-
+```
 	: 호출 및 처리 순서 : 클라이언트 --> 프록시 --> 타깃
 	: AOP 개념은 스프링에 한정되어 사용되는 개념이 아님
 	: 위의 코드는 AOP Proxy의 구현(객체를 생성하고, 값을 주입)하는 것을 순수 JAVA코드 단에서 처리한 것
