@@ -63,6 +63,7 @@ offset 값은 partition마다 별도로 관리되므로 topic 내에서 메시�
 <img src="https://t1.daumcdn.net/cfile/tistory/2558363F5509180F25"><br>
 (이미지 출처: http://epicdevs.com/17)
 </p>
+
  위의 그림에서는 3개의 broker로 이루어진 클러스터에서 하나의 topic이 3개의 partition P0, P1, P2로 분산되어 저장되어 있다.  
  Producer가 메시지를 실제로 어떤 partition으로 전송할지는 사용자가 구현한 partition 분배 알고리즘에 의해 결정된다.  
  예를 들어 라운드-로빈 방식의 partition 분배 알고리즘을 구현하여 각 partition에 메시지를 균등하게 분배하도록 하거나, 메시지의 키를 활용하여 알파벳 A로 시작하는 키를 가진 메시지는 P0, B로 시작하는 키는 P1에만 전송하는 형태의 구성도 가능하다  
@@ -74,6 +75,7 @@ offset 값은 partition마다 별도로 관리되므로 topic 내에서 메시�
 <img src="https://t1.daumcdn.net/cfile/tistory/2655FB425509181D07"><br>
 (이미지 출처: http://epicdevs.com/17)
 </p>
+
  Replication factor를 N으로 설정할 경우 N개의 replica는 1개의 leader와 N-1개의 follower로 구성된다. 위의 그림에서는 각 partition마다 하나의 leader(붉은색)가 존재하며 2개의 follower(푸른색)가 존재한다.  
  각 partition에 대한 읽기와 쓰기는 모두 leader에서 이루어지며, follower는 단순히 leader를 복제하기만 한다. 만약 leader에 장애가 발생할 경우 follower 중 하나가 새로운 leader가 된다. Kafka의 복제 모델인 <b>ISR(in-sync replicas)모델</b>은 f+1개의 replica를 가진 topic이 f개의 장애까지 버틸 수 있도록 한다.  
  Leader에서만 읽기와 쓰기를 수행한다고 하면 부하 분산이 되지 않는다고 생각할 수 있는데, 각 partition의 leader가 클러스터 내의 broker들에 균등하게 분배되도록 알고리즘이 설계되어 있기 때문에 부하는 자연스럽게 분산이 된다. 위의 그림처럼 3개의 broker에 P0, P1, P2의 leader가 균등하게 분배되므로 부하 또한 자연스럽게 분산되게 된다.  
@@ -87,6 +89,7 @@ offset 값은 partition마다 별도로 관리되므로 topic 내에서 메시�
 <img src="https://t1.daumcdn.net/cfile/tistory/224151445509186D25"><br>
 (이미지 출처: Apache Kafka Documentation)
 </p>
+
  위의 그림과 같이 consumer group에 다수의 consumer를 할당하면 각 consumer마다 별도의 partition으로부터 메시지를 받아오기 때문에, (producer가 각 partition에 메시지를 균등하게 분배한다고 가정할 경우) consumer group은 큐 모델로 동작하게 된다.  
  단일 consumer로 이루어진 consumer group을 활용하면 다수의 consumer가 동일한 partition에 동시에 접근하여 동일한 메시지를 엑세스하기 때문에 발행-구독 모델을 구성할 수 있다.  
  이처럼 하나의 consumer에 의하여 독점적으로 partition이 액세스 되기 때문에 동일 partition 내의 메시지는 partition에 저장된 순서대로 처리된다. 만약 특정 키를 지닌 메시지가 발생 시간 순으로 처리되어야 한다면 partition 분배 알고리즘을 적절하게 구현하여 특정 키를 지닌 메시지는 동일한 partition에 할당되어 단일 consumer에 의해 처리되도록 해야한다.  
@@ -100,6 +103,7 @@ offset 값은 partition마다 별도로 관리되므로 topic 내에서 메시�
 <img src="https://t1.daumcdn.net/cfile/tistory/264EE6445509188C1A"><br>
 (이미지 출처: The Pathologies of Big Data)
 </p>
+
  일반적으로 하드디스크는 메모리보다 수백-수천 배 이상 느리다. 그러나 특정 조건에서는 메모리보다 10배 이내로 느리거나 심지어는 빠를 수도 있다.  
  ACM Queue에 게재된 The Pathologies of Big Data라는 글에 따르면 하드디스크의 순차적 읽기 성능은 메모리에 대한 랜덤 읽기 성능보다 뛰어나며 메모리의 순차적 읽기 성능보다 7배 정도 느리다. (물론 하드디스크의 랜덤 읽기 성능은 메모리의 랜덤 읽기 성능보다 10만배나 느리다.)  
  Kafka는 메모리에 별도의 캐시를 구현하지 않고 OS의 페이지 캐시에 이를 모두 위임한다. OS가 알아서 서버의 유휴 메모리를 페이지 캐시로 활용하여 앞으로 필요할 것으로 예상되는 메시지들을 미리 읽어들여(readahead) 디스크 읽기 성능을 향상 시킨다.  
@@ -113,6 +117,7 @@ offset 값은 partition마다 별도로 관리되므로 topic 내에서 메시�
 <img src="https://t1.daumcdn.net/cfile/tistory/2623073E550918D608"><br>
 (이미지 출처: Efficient data transfer through zero copy)
 </p>
+
  유저모드로 카피된 데이터를 어플리케이션에서 처리한 뒤 처리된 데이터를 네트워크로 전송한다면 위의 그림과 같이 커널모드와 유저모드 간의 데이터 복사는 당연히 필요하다.  
  그러나 어플리케이션에서의 별도 처리 없이 파일 시스템에 저장된 데이터 그대로 네트워크로 전송만 한다면 커널모드와 유저모드 간의 데이터 복사는 불필요한 것이 된다.  
  Zero-copy 기법을 사용하면 위에서 언급한 커널모드와 유저모드 간의 불필요한 데이터 복사를 피할 수 있다. 이 기법을 사용하면 아래와 같이 파일 시스템의 데이터가 유저모드를 거치지 않고 곧 바로 네트워크로 전송된다. 벤치마크 결과에 따르면 zero-copy를 사용한 경우가 그렇지 않은 경우보다 전송 속도가 2~4배 빠른 것으로 나타났다.  
