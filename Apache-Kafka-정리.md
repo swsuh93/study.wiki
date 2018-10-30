@@ -5,7 +5,7 @@ Kafka는 발행-구독(publish-subscribe) 모델을 기반으로 동작하며 �
 
 <p align="center">
 <image src="http://kafka.apache.org/images/producer_consumer.png">
-![Kafka1-1](http://kafka.apache.org/images/producer_consumer.png)
+![kafka1-1](study/image/kafka(1-1).png)
 (이미지 출처 : Apache Kafka Documentation)</p>
 Kafka의 broker는 topic을 기준으로 메시지를 관리한다. Producer는 특정 topic의 메시지를 생성한 뒤 해당 메시지를 broker에 전달한다. Broker가 전달받은 메시지를 topic별로 분류하여 쌓아놓으면, 해당 topic을 구독하는 consumer들이 메시지를 가져가서 처리하게 된다.  
 
