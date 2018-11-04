@@ -461,9 +461,105 @@ public class DecoratedWindowTest {
 - 데코레이터 패턴의 단점  
   : 잡다한 클래스가 많아지고, 겹겹이 에워싼 형태의 구조로 구조가 복잡해지면 객체의 정체를 알기 어려움
 - 데코레이터 패턴의 장점  
-  : 기존 코드는 수정하지 않고, 확장 및 추가가 가능함
+  : 기존 코드는 수정하지 않고, 확장 및 추
+가가 가능함
 
 ```
 패턴의 종류에는 옵저버패턴, 데코레이터 패턴, 프록시 패턴, 팩토리 패턴, 싱글톤 패턴, 커맨드 패턴, 어댑터 패턴,  
 퍼사드 패턴, 템플릿 패턴 등등 다양하며 좀 더 알고 싶은 경우 Head First Design Patterns(에릭 프리먼) 읽어보자
+```
+### 8. 스프링에서의 AOP + Advice
+ - 스프링에서의 AOP(Aspect-Oriented Programming)
+#### 1. 개념  
+     - 스프링은 4가지 형태의 핸들러(Advice)를 제공  
+     - 스프링에서는 핸들러를 어드바이스(Advice)라는 개념으로 사용  
+ 
+<p align="middle">
+<img src="https://t1.daumcdn.net/cfile/tistory/2652F544552CE2D019"><br>
+(이미지 출처 : http://ooz.co.kr/213?category=818548)
+</p>
+     - JAVA 레벨이 아닌 XML을 통해 객체를 생성하고, 인젝션(injection) 함
+
+```java
+public class LogPrintAroundAdvice implements MethodInterceptor {// Around Advice
+
+  @Override
+  public Object invoke(MethodInvocation method) throws Throwable { 
+    Log log = LogFactory.getLog(this.getClass());
+    StopWatch sw = new StopWatch();
+    sw.start();
+    log.info("Timer Begin");
+    Object result = method.proceed(); // 주 업무 호출
+    sw.stop();
+    log.info("Timer Stop_Elapsed Time : " + sw.getTotalTimeMillis());
+    return result;
+  }
+}
+```
+```xml
+<bean id="cal" class="aoptest.TestCalculator"></bean> // Target
+<bean id="logPrintAroundAdvice" class="aoptest.LogPrintAroundAdvice"/> // Advices
+<bean id="proxy" class="org.springframework.aop.framework.ProxyFactoryBean">
+  <property name="proxyInterfaces">
+    <list>
+      <value>aoptest.Calculator</value>
+    </list>
+  </property>
+</bean>
+```
+#### [코드 간략 설명]
+ - 스프링 프레임워크에서 제공해주는 핸들러(어드바이스) : MethodInterceptor
+ - MethodInterceptor : Around Advice 사용할 때, 구현해야 하는 인터페이스
+ - MethodInterceptor는 InvocationHandler와 동일한 기능을 수행하나 차이점은 InvocationHandler의 경우에는 프록시할 타깃 객체를 InvocationHandler 인터페이스 구현 객체가 알고 있어야 하나, MethodInterceptor의 경우에는 MethodInvocation 객체가 타깃 객체와 호출된 메소드 정보를 모두 알고 있음
+ - 인터페이스(Interface)는 스프링 프레임워크에서 알아서 감지(Auto Detecting)하여 연결해줌, 그러므로 위의 Proxy Bean 객체 XML코드에서 aoptest.Calculator 부분은 제거해도 무방함
+ - 스프링 프레임워크는 Invoke 대신 proceed 메서드를 호출하여 주 업무 프로세스를 호출함, 또한 스프링 프레임워크는 핸들러 대신 어드바이스를 생성
+
+```
+  ** 어드바이스(Advice) 란? **
+   - 타깃 오브젝트(Target Obejct)에 적용할 부가 기능을 담은 오브젝트  
+   - 메인 업무에 보조적으로 추가될 보조 업무
+```
+
+```java
+public static void main(String[] args) {
+  /*Calculator cal = new TestCalculator();
+  Calculator proxy = (Calculator) Proxy.newProxyInstance(
+    cal.getClass().getClassLoader(),
+    cal.getClass().getInterfaces(),
+    new LogPrintHandler(cal)); */
+
+  ApplicationContext ctx = new ClassPathXmlApplicationContext("config.xml");
+  Calculator proxy = (Calculator) ctx.getBean("proxy");
+
+  System.out.println(proxy.add(3,4));
+}
+```
+<p align="middle">[XML 레벨로 보조 업무 연결 코드가 이동하면서 JAVA 코드가 단순해짐]</p>
+
+ - AOP를 활용하여 Advice를 적용한 JAVA코드
+ - 객체의 생성과 조립을 메인 함수에서 코드에서 관리하였지만, 부가적인 파트(객체 생성과 의존성)는 XML 파일로 이동시킴
+ - XML 빈 객체의 이름 및 속성을 변경함으로써, 기존 코드에 바로 적용 가능
+ - 부가 코드와 주 코드를 분리하여 필요할 때 도킹(Docking)하여 사용 가능
+
+#### 2. 스프링 프레임워크에서의 4가지 형태의 Advice
+```
+ - Before 
+  : MethodBeforeAdvice - befor Method  
+  : 주 업무 이전에 처리해야 할 필요가 있는 부가 작업을 처리  
+  : public void before(Method method, Object[] args, Object target)  
+
+ - After Returning
+  : AfterReturningAdvice - afterReturning Method  
+  : 주 업무 이후에 처리해야 할 필요가 있는 부가 작업을 처리  
+  : public void afterReturning(Object returnValue, method, Object[] args)  
+
+ - After Throwing
+  : ThrowsAdvice - afterThrowing Method  
+  : 예외가 발생한 경우, 그 예외를 어떻게 처리해야 하는지에 대한 공통 처리 모듈 작성  
+  : public void afterThrowing(IllegalArgumentException e)  
+
+ - Around
+  : MethodInterceptor - invoke Method  
+  : 주 업무 시작과 마지막 부분에 처리해야 할 필요가 있는 부가 작업을 처리  
+  : public Object invoke(Object proxy, Method method, Object[] args)  
 ```
