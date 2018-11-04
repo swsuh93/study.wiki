@@ -622,4 +622,43 @@ public static void main(String[] args) {
 #### 어드바이저 = 포인트컷(메서드 선정 알고리즘) + 어드바이스(부가기능, aspect의 한가지 형태)
 
 ```xml
+<bean id="nameAdvisor" class="org.springframework.aop.support.NameMatchMethodPointcutAdvisor">
+  <property name="pointcut" ref="namePointcut"></property>
+  <property name="mappedNames">
+    <list>
+      <value>add</value>
+      <value>substract</value>
+    </list>
+  </property>
+  <property name="advice" ref="logPrintAroundAdvice"></property>
+</bean>
+
+// Java 정규식 표현을 활용한 포인트 컷 패턴 설정
+<bean id="nameAdvisor" class="org.springframework.aop.support.RegexpMethodPointcutAdvisor">
+  <property name="pointcut" ref="namePointcut"></property>
+  <property name="patterns">
+    <list>
+      <value>.*a.*</value>
+      <value>.*b.*</value>
+    </list>
+  </property>
+  <property name="advice" ref="logPrintAroundAdvice"></property>
+</bean>
 ```
+* mappedName : 적용시킬 함수를 지정  
+* mappedNames : 적용시킬 함수들을 지정  
+예제 클래스에는 2개의 함수(add, substract) 밖에 없지만, 함수가 상당히 많은 경우, 패턴을 사용하는 것이 더 효율적일 수 있다. 그룹핑을 통해 어떤 어드바이스(Advice)만 실행되게 할 것인지도 한정할 수도 있다.  
+
+ ```
+[정규식 특수 문자 의미]  
+ . : 어떠한 문자든 상관없다 (한개의 문자가 옴)  
+ * : 임의의 문자 0개 이상 올 수 있다 (한개 이상의 문자가 옴)  
+```
+**위빙, 조인포인트, 포인트컷을 다시 한 번 상기시키자면**  
+**위빙** : 크로스 컷팅 되어있는 관심사(Concern)를 다시 결합하는 것  
+**조인 포인트** : 위빙하는 함수들이 있는 곳, 지점, 시점 (스프링에서는 메서드만을 조인 포인트로 사용함)  
+**포인트 컷** : 부가 기능 적용 대상 메서드 선정 방법, 내가 원하는 메서드만 골라서 조인포인트 역할을 하도록 함 (단, 포인트 컷을 통해 특정 타깃 함수와 어드바이스를 매 하나씩 연결해야 한다면 설정 파일의 용량도 커지고, 함수가 많아지게 되면 관리도 어려워 질 수 있음)
+
+**스프링에서의 조인 포인트 특징!**
+ - 분리하고 도킹하는 것이 자유로움
+ - 조인 포인트를 쓸 수 있는 것이 Method에 한정
