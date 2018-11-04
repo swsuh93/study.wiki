@@ -563,3 +563,63 @@ public static void main(String[] args) {
   : 주 업무 시작과 마지막 부분에 처리해야 할 필요가 있는 부가 작업을 처리  
   : public Object invoke(Object proxy, Method method, Object[] args)  
 ```
+### 9. 포인트 컷, 조인 포인트
+#### 포인트 컷 & 조인 포인트
+ - 위빙(weaving) : 보조 업무가 프록시(Proxy)를 통해서 주 업무에 주입되는 것, 즉, 타깃 객체에 애스펙트를 적용해서 새로운 프록시 객체를 생성하는 절차
+ - 조인 포인트(Join Point) : 위빙하게 되는 함수, 그 지점
+ - 포인트 컷(Point Cuts) : 객체의 특정 함수만 조인 포인트 역할을 하도록 하는 것
+
+이 전에서의 스프링 AOP는 특정 객체(클래스)를 대상으로 타깃(Target)을 설정하였는데, 그렇기 때문에 프록시 적용이 해당 객체 단위 전체에 적용이 됨, 즉 타깃에 속한 모든 조인 포인트에 보조 업무(Proxy Class)가 적용됨, 하지만 포인트 컷을 활용하면 특정 클래스의 특정 함수에만 보조 업무를 삽입할 수 있음  
+
+#### 예제 코드
+```xml
+<bean id="cal" class="aoptest.TestCalculator"></bean>
+<bean id="logPrintAroundAdvice" class="aoptest.LogPrintAroundAdvice"/>
+<bean id="logPrintBeforeAdvice" class="aoptest.LogPrintBeforeAdvice"/>
+<bean id="logPrintAfterReturningAdvice" class="aoptest.LogPrintAfterReturningAdvice"/>
+<bean id="logPrintAfterThrowingAdvice" class="aoptest.LogPrintAfterThrowingAdvice"/>
+
+<bean id="namePointcut" class="org.springframework.aop.support.NameMatchMethodPointcut">
+<property name="mappedNames">
+  <list>
+    <value>add</value>
+    <value>substract</value>
+  </list>
+</property>
+</bean>
+
+<bean id="nameAdvisor" class="org.springframework.aop.support.DefaultPointcutAdvisor">
+  <property name="pointcut" ref="namePointcut"></property>
+  <property name="advice" ref="logPrintAroundAdvice"></property>
+</bean>
+
+<bean id="proxy" class="org.springframework.aop.framework.ProxyFactoryBean">
+  <property name="target" ref="cal"></property>
+  <property name="interceptorNames">
+    <list>
+      <value>nameAdvisor</value>
+      /*<value>logPrintAroundAdvice</value>
+      <value>logPrintBeforeAdvice</value>
+      <value>logPrintAfterReturningAdvice</value>
+      <value>logPrintAfterThrowingAdvice</value>*/
+    </list>
+  </property>
+</bean>
+```
+ - 코드 설명
+1. 특정 함수(add, subtract)만 조인포인트 함수가 되도록 포인트 컷 지정  
+2. 특정 포인트 컷에 특정 어드바이스(핸들러) 지정  
+##### 어드바이저 = 포이트 컷 + 어드바이스
+3. 특정 어드바이스(Advice) 대신 어드바이저(Advisor) 지정 가능  
+
+<b>* TestCalculator</b> : 주 업무(타깃)클래스 (AOP처리가 필요한 클래스)  
+<b>* LogXXXAdvice</b> : 어드바이스 클래스(핸들러 클래스 - 주 업무 처리 이전, 이후 등 부가적인 업무를 처리할 클래스)  
+<b>* PointCut(mappedNames)</b> : 주 클래스의 함수 중에 내가 어드바이스 적용을 한정(포인트 컷 할)시킬 함수를 지정(특정 함수에만 국한지어 적용)  
+<b>* Advisor(nameAdvisor)</b> : 포인트컷과 어드바이스를 합친 어드바이저를 생성, 어드바이스 대신 어드바이저 사용 가능   
+<b>* Proxy</b> : 타깃 클래스를 지정하고, 어드바이저(또는 어드바이스)를 적용할 것(interceptorNames)을 지정한 후, 대리 클래스 생성, ProxyFactoryBean을 통한 동적 프록시 생성  
+**참고로 어드바이저에는 여러 개의 어드바이스와 포인트 컷이 추가 될 수 있기 때문에 개별적으로 등록 시 어떤 어드바이스(부가기능)에 대해 어떤 포인트 컷(메서드 선정)을 적용 할 지 애매해진다. 그래서 어드바이스와 포인트 컷을 묶은 오브젝트를 어드바이저라고 부른다.**
+
+#### 어드바이저 = 포인트컷(메서드 선정 알고리즘) + 어드바이스(부가기능, aspect의 한가지 형태)
+
+```xml
+```
