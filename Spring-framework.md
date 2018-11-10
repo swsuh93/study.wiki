@@ -738,13 +738,13 @@ Bean Factory를 IoC Container로 사용하는 경우에는 단순히 addBeanPost
 
 - Model, Controller, Front Controller, View를 잘 구조화 하는 것이 MVC 모델을 제어하고 있는 라이브러리가 할 역할  
 
-** [스프링 MVC의 개념도] **
+**[스프링 MVC의 개념도]**
 <p align="middle">
 <img src="https://t1.daumcdn.net/cfile/tistory/231E644E5532946031"><br>
 (이미지 출처 : http://ooz.co.kr/219?category=818548)
 </p>
 
-** [예제 코드] **
+**[예제 코드]**
 ```xml
 // web.xml
 <servlet>
@@ -779,7 +779,7 @@ URL Call : localhost/customer/notice.oz => 화면 출력 : hello
 ```
 - 예제 코드는 게시판 MVC(스프링 MVC - 서블릿 DispatcherServlet)로 공지사항 리스트를 관리하고, 특정 번호의 공지사항을 열람하기 위한 공지사항 페이지를 구현. (스프링의 MVC 개념을 설명하는데에 있어서 게시물 등록, 수정, 삭제 처리 함수는 크게 다른게 없으므로 생략)  
 
-- ** ModelAndView ** : Contorller의 처리 결과를 보여줄 View와 View에서 사용할 값을 전달하는 클래스.  
+- **ModelAndView** : Contorller의 처리 결과를 보여줄 View와 View에서 사용할 값을 전달하는 클래스.  
 - ModelAndView의 mv 오브젝트는 web.xml에서 설정했었던 DispatcherServlet이 받아서 처리함.  
 - ${test} : 표현 언어(JAVA 레벨(서버)의 변수를 Front(클라이언트)에 출력하기 위한 표현 언어)
 
@@ -788,12 +788,12 @@ URL Call : localhost/customer/notice.oz => 화면 출력 : hello
 - XML 형식(XMl Schema)의 파일로써, WEB-INF 폴더에 위치  
 - <web-app> 태그로 시작하고 종료하는 문서로써 web.xml이 정의된 Web Application의 동작과 관련된 다양한 환경 정보를 태그 기반으로 설정하는 파일  
 - Servlet 2.3까지 DTD 파일, 2.4부터 XML Schema 파일 형태로 변경   - WEB.XML 파일의 구성 내용
-  1. ServletContext의 초기 파라미터  
-  2. Session의 유효시간 설정  
-  3. Servlet/JSP에 대한 정의  
-  4. Servlet/JSP 매핑
-  5. Mime Type 매핑
-  6. Welcome File list  
-  7. Error Pages 처리  
-  8. Listen/Filter 설정  
-  9. 보안  
+ 1. ServletContext의 초기 파라미터  
+ 2. Session의 유효시간 설정  
+ 3. Servlet/JSP에 대한 정의  
+ 4. Servlet/JSP 매핑
+ 5. Mime Type 매핑
+ 6. Welcome File list  
+ 7. Error Pages 처리  
+ 8. Listen/Filter 설정  
+ 9. 보안  
