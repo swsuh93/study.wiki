@@ -831,7 +831,7 @@ public class NoticeController implements Controller{ //스프링이 제공(Contr
 
 실행 호출 : notice.tst?pg={param.pg}&f={param.f}&q={param.q}
 ```
-**코드 설멍**
+**코드 설명**
 * NoticeDao 클래스는 DB 커넥션 개체를 생성하고, DB와 연결하며, 쿼리를 통해 데이터를 가져오는 작업을 처리하여 주는 클래스  
 * AOP개념이라고 볼 수 있는데 NoticeDao를 통해서 DB 개체 생성, 접속, 쿼리 실행, 종료 등에 대한 처리를 위임한 클래스 개체를 만들어 사용  
 * Controller Interface 구현  
@@ -858,3 +858,53 @@ public class NoticeController implements Controller{ //스프링이 제공(Contr
 * EL은 $와 {}를 사용하여 값을 표현  
 - 참고: JSTL - JSP Standard Tag Library  
   : jsp 페이지에 스크립트릿과 표현식, html 코드 등이 뒤섞이면 가독성이 낮아지게 되는데, 이때 태그 형태인 EL과 JSTL이나 커스텀태그를 사용하면 스크립트릿을 사용하는 것보다 가독성을 높일 수 있음. 표현언어(EL)같은 경우는 톰캣 라이브러리에 기본적으로 포함되어 배포되기 때문에 별도로 라이브러리를 추가해주지 않아도 되지만, JSTL 같은 경우는 함께 제공되지 않기 때문에 따로 라이브러리를 추가해야 함.  
+
+### 13. 스프링MVC (AOP with XML)
+* AOP를 적용하여 코딩한 예제
+```java
+// NoticeController.java //공지사항 리스트
+package controllers.customer;
+
+public class NoticeController implements Controller { //스프링이 제공(Controller)
+  
+  private NoticeDao noticeDao;
+
+  public void setNoticeDao(NoticeDao noticeDao) { //setter
+    this.noticeDao = noticeDao;
+  }
+
+  @Override
+  public ModelAndView handleRequest(HttpServletRequest request, HttpServletResponse response) thorws Exception {
+    String_page = request.getParameter("pg");
+    String_field = request.getParameter("f");
+    String_query = request.getParameter("q");
+
+    int page = 1;
+    String field = "TITLE";
+    String query = "%%";
+
+    if(_page == null && _page.equals("")) 
+      page = Integer.parseInt(_page);
+    if(_field == null && _field.equals(""))
+      field = _field;
+    if(_query == null && _query.equals(""))
+      query = _query;
+
+    List<Notice> list = noticeDao.getNotices(page, field, query); // 페이지 번호, 검색 항목, 검색어
+    ModelAndView mv = new ModelAndView("notice.jsp");
+    mv.addObject("listData", list);
+
+    return mv;
+  }
+}
+
+실행 호출 : notice.tst?pg={param.pg}&f={param.f}&q={param.q}
+실행 결과 : 공지사항 리스트 정보 (listData)
+```
+**- 코드 설명 -**
+* NoticeDao 클래스 인스턴스를 별도로 생성 (기존 예제에서는 handleRequest 함수 이내에서 처리함)  
+* Setter 함수도 생성  
+* 이전의 고전적인 JSP 방식에서는 DB처리를 위한 NoticeDao 클래스를 만들어 그 인스턴스 객체를 사용하여 작업하였지만, 여전히 객체를 생성, 호출하는 부분이 분리되지 않음, 매번 만들어야 함  
+* 또한 함수 내에 있는 NoticeDao는 빈(Bean) 객체로 생성할 수도 없고, XML에서 접근 불가, XML을 활용하면 noticeDao의 생성과 초기화, 디펜던시 등을 분리하여 관리할 수 있음, DB등의 정보가 변경되어도 XML 파일만 수정  
+
+
