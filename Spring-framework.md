@@ -907,4 +907,209 @@ public class NoticeController implements Controller { //스프링이 제공(Cont
 * 이전의 고전적인 JSP 방식에서는 DB처리를 위한 NoticeDao 클래스를 만들어 그 인스턴스 객체를 사용하여 작업하였지만, 여전히 객체를 생성, 호출하는 부분이 분리되지 않음, 매번 만들어야 함  
 * 또한 함수 내에 있는 NoticeDao는 빈(Bean) 객체로 생성할 수도 없고, XML에서 접근 불가, XML을 활용하면 noticeDao의 생성과 초기화, 디펜던시 등을 분리하여 관리할 수 있음, DB등의 정보가 변경되어도 XML 파일만 수정  
 
+```java
+// NoticeDetailController.java // 공지사항 상세 내용
+package controllers.customer;
 
+public class NoticeDetailController implements Controller { // 스프링이 제공(Controller)
+
+  private NoticeDao noticeDao;
+
+  public void setNoticeDao(NoticeDao noticeDao) { //setter
+    this.noticeDao = noticeDao;
+  }
+
+  @Override
+  public ModelAndView handleRequest(HttpServletRequest request, HttpServletResponse response) thorws Exception {
+
+    String seq = request.getParameter("seq");
+    Notice notice = noticeDao.getNotice(seq);
+
+    ModelAndView mv = new ModelAndView("noticeDetail.jsp");
+    mv.addObject("noticeData", notice);
+
+    return mv;
+  }
+}
+
+실행 호출 : noticeDetail.tst?pg={param.pg}&f={param.f}&q={param.q}
+실행 결과 : noticeData 객체를 페이지에 전달하여 적절한 내용을 출력함
+```
+
+```xml
+// dispatcher-servlet.xml (객체를 생성해주고, 주입(Injection) 함)
+<bean name="noticeDao" class="dao.NoticeDao">
+
+// 빈 객체를 생성하고 값(레퍼런스)를 주입
+// setNoticeDao() 호출을 통한 값(레퍼런스) 배정 (value of ref)
+<bean name="customer/notice.tst" class="controllers.customer.NoticeController">
+  <property name="noticeDao" ref="noticeDao"></property>
+</bean>
+
+<bean name="customer/noticeDetail.tst" class="controllers.customer.NoticeDetail.Controller">
+  <property name="noticeDao" ref="noticeDao"></property>
+</bean>
+```
+ * XML에서 noticeDao 객체를 각 빈(Bean) noticeController와 NoticeDetailController에 생성하고, 주입
+
+```jsp
+// noticeDetail.jsp // 공지사항 상세 정보 표시 페이지
+<div id=notice-article-detail">
+  <dl class="article-detail-row">
+    <dt class="article-detail-title">제목</dt>
+    <dd class="article-detail-data">
+      ${notice.title}
+    </dd>
+  </dl>
+  ...
+</div>
+```
+
+#### 이러한 AOP 구현에 있어서 XML 방식의 문제점
+ - XML에 URL 수 만큼 Bean객체를 생성하여 객체 값을 설정해야 하는 어려움이 있음  
+ - 문제가 되는 이유는 Controller 클래스에는 URL에 매핑되는 오버라이드(Override)된 handleRequest 함수가 하나씩만 배정되어 있음  
+ - URL에 반응하는 Controller가 함수 하나 하나마다 매번 캡슐(java 페이지) 생성해야 하므로, 코드 작성의 어려움이 있음, 즉 소스 페이지(JSP, XML, JAVA 등)가 여러 곳에 산재하게 됨  -> 웹 서비스 규모에 따른 너무 많은 개체 수 관리
+
+#### 해결 방법은 ? 
+ - 만약 URL을 처리할 수 있는 함수가 하나의 캡슐(Controller)에 여러 개의 매핑 메서드(Method)로 담을 수 있다면?
+ - 즉 클래스(컨트롤러) 하나에 여러개의 URL-메서드 매핑(Mapping)이 가능하다면?
+
+## -> Annotation(애노테이션)
+
+### 14. AOP with Annotation
+ * 애노테이션(Annotation) & 오토와이어링(Autowiring)
+  - 하나의 컨트롤러(Controller)와 하나의 페이지를 매핑하는 것은 작업도 번거롭고, 관리도 힘듦
+  - 그렇다면 하나의 함수에 하나의 URL을 어떻게 매핑할것인가? -> **애노테이션(Annotation)을 사용하자**
+  - 애노테이션은 무엇인가??
+    - 주석(Comments) 단순한 주석?
+    - 컴파일러를 거친 후에도 코드에 남아있는 특수한 주석!!
+
+**애노테이션은 특수한 주석으로 자체적으로 어떠한 기능을 수행하는 것은 아니지만, 애노테이션이 가리키는 지시어(정보)를 기반으로 컴파일러는 애노테이션이 적용된 클래스 또는 메서드, 프로퍼트 등에 적절한 기능을 부여한다**
+-> 애노테이션은 @(골뱅이)로 주석을 시작하며, 클래스, 메서드, 변수 등에 적용됨
+
+```xml
+// dispatcher-servlet.xml(객체를 생성해주고, Injection 해줌)
+<context:component-scan base-package="controller"></context:component-scan>
+<bean name="noticeDao" class="dao.NoticeDao"> //Autowired 애노테이션을 통해서 자동 매핑 됨
+```
+
+```java
+// CustomerController.java
+package controllers;
+
+@Controller
+@RequestMapper("/customer/*")
+public class CustomerController {
+  
+  private NoticeDao noticeDao;
+
+  @Autowired
+  public void setNoticeDao(NoticeDao noticeDao) {
+    this.noticeDao = noticeDao;
+  }
+
+  @RequestMapping("notice.oz")
+  public String notices(String pg, String f, String q, Model model) throws ClassNotFoundException {
+    int page = 1;
+    String field = "TITLE";
+    String query = "%%";
+
+    if(pg == null && pg.equals(""))
+      page = Integer.parseInt(pg);
+    if(f == null && f.equals(""))
+      field = f;
+    if(q == null && q.equals(""))
+      q = query;
+
+    List<Notice> list = noticeDao.getNotices(page, field, query); //페이지 번호, 검색 항목, 검색어
+    mv.addObject("listData", list);
+
+    return "notice.jsp"; // View로 시작되는 페이지 문자열(String)
+  }
+
+  @RequestMapping("noticeDetail.oz") // 게시물 상세 내용 보기
+  public String noticeDetail(String seq, Model model) throws ClassNotFoundException {
+    Notice notice = noticeDao.getNotice(seq);
+    model.addAttribute("notice", notice);
+    return "noticeDetail.jsp";
+  }
+
+  @RequestMapping("noticeReg.oz") // 게시물 등록
+  public String noticeReg(Notice n /*String title, String content*/) throws ClassNotFoundException {
+
+    /* Notice n = new Notice();
+    n.setTitle(title);
+    n.setContent(content);*/
+    noticeDao.insert(n);
+    return "redirect:notice.oz";
+  }
+
+  @RequestMapping("noticeEdit.oz") // 게시물 수정
+  public String noticeEdit(Notice n /* String title, String content/*) throws ClassNotFoundException {
+
+    /* Notice n = new Notice();
+    n.setTitle(title);
+    n.setContent(content);*/
+    noticeDao.update(n);
+    return "redirect:noticeDetail.oz?seq= + n.getSeq();
+  }
+}
+```
+**- 코드 설명 -**
+ * Context:component-scan : Controller 패키지 내에서 URL-메서드 매핑된 정보를 자동으로 검색(Auto-scan) 함, 단 Controller 애노테이션 된 클래스에서 해당 메서드를 찾음  위에서 /customer/notice.oz 서브 URL이 호출되면 notices 메서드가 수행 됨  
+(기존 XML 방식에서는 특정 페이지의 URL과 컨트롤러를 하나씩 배정했지만, context:component-scan을 통해서는 사용자로부터 URL이 입력된 경우 @Controller 애노테이션을 가지고 있는 클래스 내부의 RequestMapping 정보를 자동으로 스캔하여 처리 함수를 찾아 연결하여 줌)  
+ * @RequestMapping - 표시된 URL에 해당 메서드를 매핑 (지정된 URL 요청이 들어오면 해당 메서드를 실행함)  
+ * 그런데~ XML을 사용하지 않으므로 URL-Controller 매핑 정보(Bean 객체) 자체가 XML 파일에서 사라지게 되는데 이렇게 되면 빈(Bean) 객체를 생성하고, 프로퍼티(AOP관련 포함) 값을 세팅해 줄 수가 없음  
+-> 이 문제는 @Autowired 애노테이션을 통해 해결!  
+-> component-scan을 사용하는 경우 빈(Bean)객체를 세팅하고 값을 할당해 줄 수 없지만, @Autowired를 사용하여 자동으로 객체와 변수를 연결 및 설정해 줌  
+ * 메서드에서 반환하는 모델이 있다면 메서드 내 파라메터 Model model을 선언만 해주면 됨, 해당 Model 객체가 생성되어 참조가 자동으로 됨  
+```
+[동일한 페이지를 다르게 처리]  
+@RequestMapping(value={"/customer/noticeReg.oz"}, method=RequestMethod.GET)  
+@RequestMapping(value={"/customer/noticeReg.oz"}, method=RequestMethod.POST)  
+```
+
+```
+[매핑된 컨트롤러의 함수가 처리하는 JSP페이지와는 다른 페이지로 결과를 넘길 때]  
+return "redirect:notice.oz" //redirect 처리  
+```
+
+ * Request로부터 넘어오는 인자는 1:1로 함수 매개변수로 대입 가능, 더 나아가 Request를 통해서 넘어오는 개별 Attribute 인자의 이름(변수명)이 처리 함수의 매개변수 레퍼런스 클래스의 인스턴스(속성 값)의 이름(변수명)과 동일하다면 이를 자동으로 매핑(대입)하여 줌  
+
+
+### 15.스프링 MVC 프로세스
+
+**스프링 MVC 프로세스 모델**
+<p align="middle">
+<img src="https://t1.daumcdn.net/cfile/tistory/2219E449553CF49A29"><br>
+(이미지 출처 : http://ooz.co.kr/226?category=818548)
+</p>
+
+**스프링 MVC의 주요 구성 요소**
+1. DispatcherServlet : 클라이언트의 요청을 전달 받는 역할, 컨트롤러(Controller)에게 클라이언트의 요청을 전달하고, 컨트롤러가 리턴한 결과 값을 뷰(View)에 전달하여 알맞은 응답을 생성하도록 함 (스프링 제공)  
+2. HandlerMapping : 클라이언트의 요청 URL을 어떤 컨트롤러가 처리할지를 결정 (스프링 제공)  
+3. Controller : 클라이언트의 요청을 처리한 뒤, 그 결과를 DispatcherServlet에 알려준다 (실제 로직 담당)  
+4. SQL 쿼리를 통한 데이터 질의문(쿼리) 전달  
+5. 데이터베이스가 반환(Return)한 데이터 획득  
+6. ModelAndView : 컨트롤러가 처리한 결과 정보 및 뷰 선택에 필요한 정보를 담음  
+7. ViewResolver : 컨트롤러의 처리 결과를 생성할 뷰를 결정 (스프링 제공)  
+8. View : 컨트롤러의 처리 결과 화면을 생성(Freemarker 등)  
+
+**스프링 MVC 구조 및 처리 순서**
+1. 클라이언트의 요청이 DispatcherServlet에 전달 됨  
+2. DispatcherServlet은 HandleMapping을 사용하여 클라이언트의 요청을 처리할 컨트롤러(Controller)를 검색  
+3. 매치되는 컨트롤러가 있다면 요청을 해당 컨트롤러에게 전달  
+  DispatcherServlet은 컨트롤러 객체의 handleRequest() 메서드를 호출하여 클라이언트 요청을 처리  
+4. DB 관련 처리 (DB 질의 요청)  
+5. DB 관련 처리 (DB 질의 결과)  
+6. 컨트롤러의 handleRequest() 메서드는 처리 결과 정보를 담은 ModelAndView 객체를 리턴  
+7. DispatcherServlet은 ViewResolver로부터 응답 결과를 생성할 뷰 객체를 구함  
+  JSP, Velocity, Freemarker등 다양한 뷰를 지원  
+( AbstractCachingViewResolver  
+XmlViewResolver  
+ResourceBundleViewResolver  
+UrlBasedViewResolver  
+InternalResourceViewResolver  
+FreeMarkerViewResolver  
+ViewResolversChaining)  
+8. 뷰는 클라이언트에 전송할 응답을 생성
