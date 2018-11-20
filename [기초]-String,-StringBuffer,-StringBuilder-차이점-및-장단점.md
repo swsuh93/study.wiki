@@ -15,5 +15,5 @@ String Buffer는 각 메서드 별로 Synchronized Keyword가 존재하며, 멀�
 JDK 1.5 이전 버전에서는 문자열 연산 시 조합된 문자열을 새로운 메모리에 할당하여 참조하여 성능상의 이슈가 있었다(String 클래스 동작 방식)  
 그러나 1.5 이후 버전에서는 컴파일 단계에서 String 객체를 사용하더라도 StringBuilder로 컴파일 되도록 변경 됨(String클래스를 활용해도 StringBuilder와 성능상의 차이 없음)
 
-단순히 성능만 놓고 본다면 연산이 많은 경우
+단순히 성능만 놓고 본다면 연산이 많은 경우  
 **StringBuilder > StringBuffer >>> String**
