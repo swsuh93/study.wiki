@@ -75,5 +75,228 @@ my.number.in.range=${random.int[1024, 65536]}
 ```$ java -jar myproject.jar --spring.config.name=myproject```  
 또는  
 ```
-
+$java -jar myproject.jar \
+--spring.config.clocation=classpath:/default.properties, classpath:/override.properties
 ```
+```spring.config.name```과 ```spring.config.location은 어떤 파일이 로드되어야 하는지 매우 이른 시접에 결정한다. 그래서 두 속성은 환경 속성값으로써 정의되어야 한다(일반적으로 OS 환경변수, 시스템 속성 또는 명령줄 인자).  
+
+기본 검색 경로 ```classpath:, classpath:/config, file:, file:config/```는 ```spring.config.location```의 값과 상관없이 항상 사용된다. 검색 경로는 제일 낮은 순위부터 제일 높은 순위로 정렬된다(```file:config/```가 가장 높다). 사용자 지정 위치를 정하면 모든 기본위치보다 우선하며 같은 가장 낮은 순위와 가장 높은 순위 순서를 사용한다. 이렇게 ```application.properties```안에 어플리케이션에 대한 기본 값을 설정할 수 있고 (또는 ```spring.config.name```으로 선택한 다른 기본 이름) 기본 설정을 유지하는 다른 파일을 실행시점에 재정의 할 수 있다.  
+
+시스템 속성값이 대신 환경변수를 사용하면 대부분의 OS는 마침표고 구분된 키 이름을 사용할 수 없지만 대신 밑줄을 사용할 수 있다(예. ```spring.config.name``` 대신 ```SPRING_CONFIG_NAME```).  
+컨테이너에서 구동한다면 JNDI 속성값(```java:com/env```안의) 또는 서블릿 컨텍스트 초기화 인자를 환경변수나 시스템 속성값 대신에 사용할 수 있다.  
+
+#### 24.4 Profile-specific properties
+```application.properties```파일과 함께 프로필 특정 속성값은 ```application-{profile}.properties``` 명명규칙을 사용하여 정의할 수 있다. ```environment```은 활성 프로필이 설정되어 있지 안흥ㄴ 경우 사용되는 기본 프로필(기본적으로 [default]) 모음(예. 명시적으로 활성화된 프로필이 없으면 ```application-default.properties```로 부터 속성값을 읽어온다)을 가지고 있다.  
+프로필 특정 속성값은 표준 ```application.properties```와 같은 장소에서 읽어오며 프로필 특정 파일은 패키지된 jar 내부 또는 외부에 관계없이 항상 비 특정 파일을 대체한다.  
+여러 프로필이 기술되면 마지막 프로필이 적용된다. 예를들면 ```spring.profiles.active```속성에 의해 기술된 프로필은 ```SpringApplication``` API를 통해 설정된 프로파일 다음에 추가되므로 우선 적용된다.  
+```spring.config.location```에 파일을 지정한 경우 해당 파일의 프로필 관련 변형은 고려되지 않는다. 프로필 특정 속성값을 사용하고 싶다면 ```spring.config.location```에 디렉토리를 사용하라.  
+
+#### 24.5 Placeholders in properties
+```application.properties```의 값은 사용될때, 기존 ```envirionment```을 통해 필터링되어 이전에 정의된 값을 다시 참조할 수 있다. (예. 시스템 속성값)  
+```
+app.name=MyApp
+app.description=${app.name} is a Spring Boot Application
+```
+기존 스프링 부트 속성값의 '짧은' 변형을 생성할 때 이 기술을 사용할 수 있다.  
+
+#### 24.6 Using YAML instead of Properties
+YAML은 JSON의 상위 집합이고 계층적인 구성 데이터를 기술하기 위한 아주 편리한 형식이다. ```SpringApplication``` 클래스는 클래스 패스에 SnakeYAML 라이브러리가 있을 때 속성값(properties)에 대한 대체재로써 YAML을 자동으로 지원한다.  
+'Starters'를 사용한다면 SnakeYAML은 ```spring-boot-starter```를 통해 자동으로 제공된다.  
+
+##### 24.6.1 Loading YAML
+스프링 프레임워크는 YAML 문서를 읽는데 사용할 수 있는 두 가지 편리한 클래스를 제공한다. ```YamlPropertiesFactoryBean```은 ```Properties```로써 YAML을 읽어오고 ```YamlMapFactoryBean```은 YAML을 ```Map```으로 읽어온다.  
+예를 들면 아래 YAML 문서:
+```
+environments: 
+  dev: 
+    url: http://dev.bar.com
+    name: Developer Setup
+  prod: 
+    url: http://foo.bar.com
+    name: My Cool App
+```
+속성값(Properties)으로 변경하면:  
+```
+environments.dev.url=http://dev.bar.com
+environments.dev.name=Developer Setup
+environments.prod.url=http://foo.bar.com
+environments.prod.name=My Cool App
+```
+YAML 목록은 ```[index]``` 역 참조자(dereferencers)와 함께 속성 키로 표현된다.  
+YAML 예는:  
+```
+my: 
+  servers: 
+    - dev.bar.com
+    - foo.bar.com
+```
+속성값으로 변경하면:  
+```
+my.servers[0]=dev.bar.com
+my.servers[1]=foo.bar.com
+```
+스프링 ```DataBinder``` 유틸리티(```@ConfigurationProperties```의 기능)를 사용하는 것과 같이 속성값에 묶으려면 ```java.util.List``` (또는 ```Set```) 유형의 대상 빈에 속성이 있어야 하며 설정자(setter)를 제공하거나 여러 값을 초기화 해야한다.  
+```java
+@ConfigurationProperties(prefix="my")
+public class Config {
+
+  private List<String> servers = new ArrayList<String>();
+
+  public List<String> getServers() {
+    return this.servers;
+  }
+}
+```
+재정의가 예상대로 동작하지 않을 때 추가 관리가 필요하다. 위 예제에서 ```my.servers```가 여러 장소에서 재정의될 때 목록이 아니라 각 요소가 재정의 대상이다. 높은 우선순위의 ```PropertySource```가 리스트를 재정의 할 수 있게 하려면 그것을 하나의 속성값으로 정의해야 한다.  
+```
+my: 
+  servers: dev.bar.com, foo.bar.com
+```
+
+#### 24.6.2 Exposing YAML as properties in the Spring Environment
+```YamlPropertySourceLoader``` 클래스는 스프링 ```environment```에서 ```PropertySource```로써 YAML을 노출하는데 사용할 수 있다. 이것은 YAML 속성 값을 접근하는 지시자 문법으로 친숙한 ```@Value``` 어노테이션을 사용하는 것을 허용한다.  
+
+#### 24.6.3 Multi-profile YAML documents
+```spring.profile``` 키를 사용하여 문서가 적용되는 시점을 나타냄으로써 하나의 파일에 여러개의 프로필 특정 YAML 문서를 기술할 수 있다.   
+```
+server: 
+  address: 192.168.1.100
+---
+spring: 
+  profiles: development
+server:
+  address: 127.0.0.1
+---
+spring: 
+  profiles: production
+servers:
+  address: 192.168.1.120
+```
+위 예제에서 ```development``` 프로필이 활성화 되면 ```server.address``` 속성값이 ```127.0.0.1```이 된다. ```development```와 ```production``` 프로필이 비활성화 상태이면 속성값은 ```192.168.1.100``` 이다.  
+어플리케이션 컨텍스트가 시작될 때 명시적으로 활성화된 프로필이 없으면 기본 프로필이 활성화 된다. 그래서 YAML에 ```security.user.password```에 대한 값은 오직 "기본" 프로필에서만 허용된다.  
+```
+server: 
+  port: 8000
+---
+spring: 
+  profiles: default
+security: 
+  user: 
+    password: weak
+```
+이 예제에서는 비밀번호는 어느 프로필에서 붙어있지 않기 때문에 항상 설정된다. 필요에 따라 다른 프로필에서 명시적으로 다시 설정해야 한다.  
+```
+server: 
+  port: 8000
+security: 
+  user: 
+    password: weak
+```
+"spring.profiles" 요소를 사용하여 지정된 스프링 프로필은 ```!``` 문자를 사용하여 선택적으로 무효화 될 수 있다. 무효화된 프로필과 무효화되지 않은 프로필은 한 문서에 함게 기술될 수 있으면 적어도 하나의 무효화되지 않은 프로필이 일치해야하며 무효화된 프로필은 일치하지 않을 수 있다.  
+
+#### 24.6.4 YAML shortcomings
+YAML 파일은 ```@PropertySource``` 어노테이션을 통해 읽어들일 수 없다. 이런경우 properties 파일을 사용해야 한다.  
+
+#### 24.6.5 Merging YAML lists
+위에서 보았듯, YAML 설정은 결국 properties 속성값으로 변경된다. 프로필을 통해 "목록" 속성값을 재정의 할때, 이 처리과정은 직관성이 떨어질 수 있다.  
+예를 들면 ```MyPojo``` 객체가 기본값이 ```null```인 ```name```과 ```description``` 속성이 있다고 가정하자 ```FooProperties```에 ```MyPojo```의 리스트를 노출해보자:  
+```java
+@ConfigurationProperties("foo")
+public class FooProperties {
+
+  private final List<MyPojo> list = new ArrayList<>();
+
+  public List<MyPojo> getList() {
+    return this.list;
+  }
+}
+```
+아래 설정을 고려하자:  
+```
+foo:
+  list:
+    - name: my name
+      description: my description
+---
+spring: 
+  profiles: dev
+foo: 
+  list: 
+    - name: my another name
+```
+```dev``` 프로필이 활성화 상태가 아니면 ```FooProperties.list```는 위에 정의된 대로 하나의 ```MyPojo```를 가진다. 그러나 ```dev``` 프로필이 활성화 되면 ```list```는 여전히 단지 하나의 객체(name은 "my another name" 이고 description은 ```null```)를 가진다. 이 설정은 리스트에 두번째 ```MyPojo``` 인스턴스를 추가하지 않고 객체를 합치지도 않는다.  
+collection이 여러 프로필에 기술 된 경우 높은 우선순위의 프로필이 사용된다. (오직 하나)  
+```
+foo:
+  list:
+    - name: my name
+      description: my description
+    - name: another name
+      description: another description
+---
+spring:
+  profiles: dev
+foo: 
+  list: 
+    - name: my another name
+```
+위 예제에서 ```dev``` 프로필이 활성화 될 때 ```FooProperties.list```은 하나의 ```MyPojo``` 객체(name 은 "my another name"이고 description은 ```null```)를 가진다.  
+
+#### 24.7 Type-safe Configuration Properties
+특별히 여러 속성값을 사용하거나 데이터가 자연적으로 구조화되어 있다면 설정 속성값을 주입하기 위해 ```@Value("${property}")``` 어노테이션을 사용하는 것은 때때로 다루기 어려울 수 있다. 스프링 부트는 강력하게 유형이 지정된 빈이 어플리케이션의 구성을 관리하고 유효성 검사하는 속성값을 동작시키는 대안 방법을 제공한다.
+```java
+package com.example;
+
+import java.net.InetAddress;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties("foo")
+public class FooProperties {
+  private boolean enabled;
+
+  private InetAddress remoteAddress;
+
+  private final Security security - new Security();
+
+  public boolean isEnabled() { ... }
+
+  public void setEnabled(boolean enabled) { ... }
+
+  public InetAddress getRemoteAddress() { ... }
+
+  public void setRemoteAddress(InetAddress remoteAddress) { ... }
+
+  public Security getSecurity() { ... }
+
+  public static class Security { 
+
+    private String username;
+
+    private String password;
+
+    private List<String> roles = new ArrayList<>(Collections.singleton("USER"));
+
+    public String getUsername() { ... }
+
+    public void setUsername(String username) { ... }
+
+    public String getPassword() { ... }
+
+    public void setPassword(String password) { ... }
+
+    public List<String> getRoles() { ... }
+
+    public void setRoles(List<String> roles) { ... }
+  }
+}
+```
+위에 정의 된 POJO는 아래 속성값을 따른다:  
+- foo.enable, 기본값 false
+- foo.remote-address, String으로 부터 강제 변환된 타입
+- foo.security.username, 이름이 속성의 이름으로 정의되는 중첩된 "security". 특히 반환 유형은 전혀 사용되지 않으면 SecurityProperties일 수 있다.
+- foo.security.password
+- foo.security.roles, String의 collection
