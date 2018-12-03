@@ -78,9 +78,9 @@ my.number.in.range=${random.int[1024, 65536]}
 $java -jar myproject.jar \
 --spring.config.clocation=classpath:/default.properties, classpath:/override.properties
 ```
-```spring.config.name```과 ```spring.config.location은 어떤 파일이 로드되어야 하는지 매우 이른 시접에 결정한다. 그래서 두 속성은 환경 속성값으로써 정의되어야 한다(일반적으로 OS 환경변수, 시스템 속성 또는 명령줄 인자).  
+```spring.config.name```과 ```spring.config.location```은 어떤 파일이 로드되어야 하는지 매우 이른 시접에 결정한다. 그래서 두 속성은 환경 속성값으로써 정의되어야 한다(일반적으로 OS 환경변수, 시스템 속성 또는 명령줄 인자).  
 
-기본 검색 경로 ```classpath:, classpath:/config, file:, file:config/```는 ```spring.config.location```의 값과 상관없이 항상 사용된다. 검색 경로는 제일 낮은 순위부터 제일 높은 순위로 정렬된다(```file:config/```가 가장 높다). 사용자 지정 위치를 정하면 모든 기본위치보다 우선하며 같은 가장 낮은 순위와 가장 높은 순위 순서를 사용한다. 이렇게 ```application.properties```안에 어플리케이션에 대한 기본 값을 설정할 수 있고 (또는 ```spring.config.name```으로 선택한 다른 기본 이름) 기본 설정을 유지하는 다른 파일을 실행시점에 재정의 할 수 있다.  
+기본 검색 경로 ```classpath:, classpath:/config, file:, file:config/```는 ```spring.config.location```의 값과 상관없이 항상 사용된다. 검색 경로는 제일 낮은 순위부터 제일 높은 순위로 정렬된다 ( ```file:config/ ```가 가장 높다). 사용자 지정 위치를 정하면 모든 기본위치보다 우선하며 같은 가장 낮은 순위와 가장 높은 순위 순서를 사용한다. 이렇게 ```application.properties```안에 어플리케이션에 대한 기본 값을 설정할 수 있고 (또는 ```spring.config.name```으로 선택한 다른 기본 이름) 기본 설정을 유지하는 다른 파일을 실행시점에 재정의 할 수 있다.  
 
 시스템 속성값이 대신 환경변수를 사용하면 대부분의 OS는 마침표고 구분된 키 이름을 사용할 수 없지만 대신 밑줄을 사용할 수 있다(예. ```spring.config.name``` 대신 ```SPRING_CONFIG_NAME```).  
 컨테이너에서 구동한다면 JNDI 속성값(```java:com/env```안의) 또는 서블릿 컨텍스트 초기화 인자를 환경변수나 시스템 속성값 대신에 사용할 수 있다.  
