@@ -11,14 +11,28 @@
 6. ```ServletConfig``` 초기 인자  
 7. ```ServletContext``` 초기 인자
 8. ```java:comp/env```의 JNDI 속성
-9. 자바 시스템 속성값(```System.getProperties()````)  
+9. 자바 시스템 속성값(```System.getProperties()```)  
 10. OS 환경 변수  
 11. ```random.*```안에 속성을 가지고 있는 ```RandomValuePropertySource```  
-12. 패키지된 jar 밖의 프로파일 지정된 어플리케이션 속성값 (```application-[profile]```.properties 와 YAML 변종)  
-13. jar 안에 패키지된 프로파일 지정된 어플리케이션 속성값 (```application-[profile]```.properties 와 YAML 변종)  
-14. 패키지된 jar 밖의 어플리케이션 속성값 (```application-[profile]```.properties 와 YAML 변종)  
-15. jar 안의 패키지된 어플리케이션 속성값 (```application-[profile]```.properties 와 YAML 변종)  
+12. 패키지된 jar 밖의 프로파일 지정된 어플리케이션 속성값 (```application-{profile}```.properties 와 YAML 변종)  
+13. jar 안에 패키지된 프로파일 지정된 어플리케이션 속성값 (```application-{profile}```.properties 와 YAML 변종)  
+14. 패키지된 jar 밖의 어플리케이션 속성값 (```application.properties``` 와 YAML 변종)  
+15. jar 안의 패키지된 어플리케이션 속성값 (```application.properties``` 와 YAML 변종)  
 16. ```@Configuration``` 클래스 안의 @PropertySource``` 어노테이션  
 17. 기본 설정값 (```SpringApplication.setDefaultProperties```를 사용해 설전된)  
 
 구체적인 에제를 제공하기 위해 ```name```속성값을 사용하는 ```@Component```를 개발하는 것을 가정하였다.
+
+```java
+import org.springframework.stereotype.*
+import org.springframework.beans.factory.annotation.*
+
+@Component
+public class MyBean {
+
+  @Value("${name}")
+  private String name;
+  //...
+}
+```
+어플리케이션 클래스패스(예를들면 jar 내부)에 ```name```에 대해 합리적인 기본 설정값을 제공하는 ```application.properties```를 가질 수 있다. 새 환경에서 구동될 때, ```application.properties```는 ```name```을 재정의한 jar의 외부에 제공된다. 그리고 일회성 테스트에서 특정 명령줄 스위치로 구동할 수 있다. (예. ```java -jar app.jar --name="Spring")  
