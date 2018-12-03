@@ -38,10 +38,23 @@ public class MyBean {
 어플리케이션 클래스패스(예를들면 jar 내부)에 ```name```에 대해 합리적인 기본 설정값을 제공하는 ```application.properties```를 가질 수 있다. 새 환경에서 구동될 때, ```application.properties```는 ```name```을 재정의한 jar의 외부에 제공된다. 그리고 일회성 테스트에서 특정 명령줄 스위치로 구동할 수 있다. (예. ```java -jar app.jar --name="Spring")  
 
 ```SPRING_APPLICATION_JSON``` 속성값은 환경변수와 함께 명령줄로 제공될 수 있다.  
-유닉스(리눅스) 쉘 예제
-```$ SPRING_APPLICATION_JSON='{"foo":{"bar":"spam"}}' java -jar myapp.jar```
-이 예제에서는 스프링 환경(Environment)에서 `foo.bar=spam```으로 끝난다. 또한 시스템 변수에서 ```spring.application.json```으로 JSON을 제공할 수 있다.  
-```$ java -Dspring.application.json=`{"foo":"bar"]' -jar myapp.jar```
+유닉스(리눅스) 쉘 예제  
+```$ SPRING_APPLICATION_JSON='{"foo":{"bar":"spam"}}' java -jar myapp.jar```  
+이 예제에서는 스프링 환경(Environment)에서 ```foo.bar=spam```으로 끝난다. 또한 시스템 변수에서 ```spring.application.json```으로 JSON을 제공할 수 있다.  
+```$ java -Dspring.application.json=`{"foo":"bar"]' -jar myapp.jar```  
 또는 명령줄 인자로  
-```$ java -jar myapp.jar --spring.application.json='{"foo":"bar"}'```
-또는 JNDI변수 ```java:comp/env/spring.application.json``로써 제공할 수 있다.  
+```$ java -jar myapp.jar --spring.application.json='{"foo":"bar"}'```  
+또는 JNDI변수 ```java:comp/env/spring.application.json```로써 제공할 수 있다.  
+
+#### 24.1 Configuring random values
+```RandomValuePropertySource```는 임의의 값을 주입하는데 유용하다. (예, 비밀 또는 테스트 케이스에 넣기). 예를 들면 Integer, long, uuid 또는 문자열을 생성할 수 있다.  
+```
+my.secret=${random.value}
+my.number=${random.int}
+my.bignumber=${random.long}
+my.uuid=${random.uuid}
+my.number.less.than.ten=${random.int(10)}
+my.number.in.range=${random.int[1024, 65536]}
+```
+```random.int*``` 문법은 ```OPEN value (,max) CLOSE```이다. 여기서 ```OPEN, CLOSE```는 문자이고 ```value, max```는 정수이다. ```max```가 주어지면 ```value```는 최소값이고 ```max```는 최대값이다(서로 다른 값이어야 한다).  
+명령줄 속성이 ```Environment```에 추가되는 것을 원하지 않는다면 ```SpringApplication.setAddCommandLineProperties(false)```를 사용하여 비활성화 할 수 있다.
