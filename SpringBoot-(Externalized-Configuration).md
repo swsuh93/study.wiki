@@ -2,7 +2,7 @@
 #### 24.Externalized Configuration
 스프링부트는 설정을 외부에 두는 것을 허용한다. 그래서 같은 어플리케이션 코드를 다른 환경에서 수행할 수 있다. 설정을 외부에 두기 위해 속성(properties)파일, YAML 파일 환경변수와 명령줄인자를 사용할 수 있다. 속성값은 ```@Value``` 어노테이션을 사용하거나 스프링의 ```Environment``` 추상화를 통해 접근하거나 ```@ConfigurationProperties```를 통해 구조화된 객체에 바인딩하여 빈에 직접 주입할 수 있다.  
 
-스프링부튼느 값의 합리적인 재정의를 허락하도록 설계된 매우 특별한 ```PropertySource``` 순서를 사용한다. 속성은 다음 순서를 고려한다.  
+스프링부트는 값의 합리적인 재정의를 허락하도록 설계된 매우 특별한 ```PropertySource``` 순서를 사용한다. 속성은 다음 순서를 고려한다.  
 1. 홈 디렉토리(DevTools가 활성화 되어있을때 ```~/.spring-boot-devtools.properties```)에서 DevTools 전역 설정 속성  
 2. 테스트할때 ```@TestPropertySource``` 어노테이션  
 3. 테스트할때 ```@SpringBootTest#properties``` 어노테이션 속성  
