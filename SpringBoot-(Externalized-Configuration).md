@@ -300,3 +300,36 @@ public class FooProperties {
 - foo.security.username, 이름이 속성의 이름으로 정의되는 중첩된 "security". 특히 반환 유형은 전혀 사용되지 않으면 SecurityProperties일 수 있다.
 - foo.security.password
 - foo.security.roles, String의 collection
+
+바인딩은 스프링 MVC와 같이 표준 Java Beans 속성 기술자를 통하기 때문에 getter, setter 함수는 보통의 경우 필수이다. 아래와 같은 경우에 setter는 생략할 수 있다. 
+- Map 객체는 초기화 되는 만큼 바인더에 의해 변화되기 때문에 getter는 필요하지만 setter는 아니다.
+- Collection과 Array는 색인(일반적으로 YAML) 또는 콤마로 분류된 값(properties)를 사용하여 접근 가능하다. 후자의 경우 setter는 필수적이다. 항상 같은 유형으로 setter를 추가하는 것이 좋다. collection을 초기화 했으면 변경할 수 없는 것(위 예제와 같이) 인지 확인해라
+- 중첩된 POJO 속성값이 초기화(위 에제의 Security 필드와 같이) 되어있다면 setter는 필요하지 않다. 기본 생성자를 사용하여 인스턴스를 바로 생성하려면 setter가 필요하다. getter와 setter를 자동으로 추가하기 위해 Project Lombok을 사용하는 경우가 있다. Lombok이 컨테이너에서 자동으로 객체를 인스턴스화 하는 것과 같은 특정 생성자를 생성하지 못하게 하라.
+또한 ```@EnableConfigurationProperties``` 어노테이션에 등록 할 속성 클래스를 나열해야 한다.
+
+@Configuration
+@EnableConfigurationProperties(FooProperties.class)
+public class MyConfiguration {
+}
+```@ConfigurationProperties``` 빈이 위 방법으로 등록될 때 빈은 전통적인 이름(```<prefix>-<fqn>)을 갖는다. ```<prefix>```는 ```@ConfigurationProperties``` 어노테이션에 기술된 환경 키 접두사이고 ```<frn>```은 빈의 전체 식별가능한 이름이다. 어노테이션이 어떤 접두사도 제공하지 않으면 오직 빈의 전체 식별가능한 이름만을 사용한다. 위 에제의 빈 이름은 ```foo-com.example.FooProperties```이다.  
+위 설정이 ```FooProperties```에 대한 보통 빈을 생성할지라도 ```@ConfigurationProperties```가 환경만을 다룰 것을 권장하고 특히 문맥에서 다른 빈을 주입하지 않는다. ```@EnableConfigurationProperties``` 어노테이션은 또한 자동으로 프로젝트에 적요오디어서 ```@ConfigurationProperties```와 함께 모든 존재하는 빈 어노테이션은 ```Environment```으로 부터 설정된다. 위 ```MyConfiguration```은 ```FooProperties```가 이미 빈이라는 것을 확인한으로써 바로가기가 될 수 있다.
+```java
+@Component
+@ConfigurationProperties(prefix="foo")
+public class FooProperties {
+  // ...
+}
+```
+이 형식의 설정은 ```SpringApplication``` 외부 YAML 설정에서 특히 잘 동작한다.  
+```
+#application.yml
+
+foo: 
+  remote-address: 192.168.1.1
+  security: 
+    username: foo
+    role: 
+      - USER
+      - ADMIN
+# additional configuration as required
+```
