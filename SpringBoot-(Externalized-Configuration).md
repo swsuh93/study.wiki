@@ -23,7 +23,7 @@
 
 구체적인 에제를 제공하기 위해 ```name```속성값을 사용하는 ```@Component```를 개발하는 것을 가정하였다.
 
-```Spring
+```springboot
 import org.springframework.stereotype.*
 import org.springframework.beans.factory.annotation.*
 
