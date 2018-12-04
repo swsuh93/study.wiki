@@ -1,4 +1,4 @@
-## SpringBoot(공식 문서 정리)
+## SpringBoot(공식 문서 정리 - Externalized Configurate)
 #### 24. Externalized Configuration
 스프링부트는 설정을 외부에 두는 것을 허용한다. 그래서 같은 어플리케이션 코드를 다른 환경에서 수행할 수 있다. 설정을 외부에 두기 위해 속성(properties)파일, YAML 파일 환경변수와 명령줄인자를 사용할 수 있다. 속성값은 ```@Value``` 어노테이션을 사용하거나 스프링의 ```Environment``` 추상화를 통해 접근하거나 ```@ConfigurationProperties```를 통해 구조화된 객체에 바인딩하여 빈에 직접 주입할 수 있다.  
 
