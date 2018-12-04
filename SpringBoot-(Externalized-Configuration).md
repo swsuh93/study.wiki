@@ -333,3 +333,114 @@ foo:
       - ADMIN
 # additional configuration as required
 ```
+```@ConfigurationProperties``` 빈을 사용하여 작업하려면 다른 빈과 동일한 방식으로 주입하면 된다.  
+```java
+@Service
+public class MyService {
+
+  private final FooProperties properties;
+
+  @Autowired
+  public MyService(FooProperties properties) {
+    this.properties = properties;
+  }
+  
+  //...
+
+  @PostConstruct
+  public void openConnection() {
+    Server server = new Server(this.properties.getRemoteAddress());
+    //...
+  }
+}
+```
+```@ConfigurationProperties```를 사용하는 것은 IDEs 에서 특정 키에 대하여 자동완성 기능을 제공하기 위해 메타 데이터를 생성하는 것과 같다.  
+
+#### 24.7.1 Third-party configuration
+```@ConfigurationProperties```는 클래스에 주석으로 사용할 뿐 아니라, public ```@Bean``메서드로도 사용할 수 있다. 이것은 너의 control 외에 있는 타사 제품에 properties를 바인딩하기에 유용하게 쓰일 수 있다.  
+```Environment``` properties에 bean을 구성하기 위해서, 빈 registration에 ```@ConfigurationProperties```를 추가해라:  
+```java
+@ConfigurationProperties(prefix = "bar")
+@Bean
+public BarComponent barComponent() {
+   ...
+}
+```
+```bar``` prefix로 정의된 모든 속성은 ```FooProperties```와 비슷한 방법으로 ```BarComponent```에 매핑될 것이다.  
+
+#### 24.7.2 Relaxed binding
+스프링 부트는 ```Environment``` properties를 ```@ConfigurationProperties``` 빈에 바인딩하기 위해 다소 완화된 규칙을 사용한다, 그래서 ```Environment``` property name과 빈 property name이 정확히 일치할 필요가 없다. (예. contenxt-path -> contextPath / PORT -> port)  
+```java
+@ConfigurationProperties(prefix="person")
+public class OwnerProperties {
+  
+  private String firstName;
+
+  public String getFirstName() {
+    return this.firstName;
+  }
+
+  public void setFirstName(String firstName) {
+    this.firstName = firstName;
+  }
+}
+```
+**relaxed binding**
+person.firstName : standard camel cast syntax  
+person.first-name : Dash notation, recommended for use in .properties and .yml files  
+person.first_name : Underscore notation, alternative format for use in .properties and .yml files  
+PERSON_FIRST_NAME : Upper case format. Recommended when using a system environment variables.  
+
+
+#### 24.7.3 Prosperties conversion
+Spring은 ```@ConfigurationProperties```빈에 바인딩 할 때 외부 응용 프로그램 속성을 올바른 유형으로 강제 변환하려고 시도합니다. 사용자 정의 유형 변환이 필요한 경우 ```ConversionService``` bean (bean id : ```conversionService```) 또는 사용자 정의 특성 편집기 ( ```CustomEditorConfigurer``` bean ) 또는 custom ```Converters``` (bean 정의가  ```@ConfigurationPropertiesBinding``` 로 됨 )을 제공 할 수 있습니다.  
+이 Bean은 응용 프로그램 수명주기 초기에 요청되므로 사용중인 ```ConversionService```의 종속성(dependencies)을 제한해야합니다. 일반적으로 필요한 종속성(dependencies)은 생성시에 완전히 초기화되지 않을 수 있습니다. configuration 키의 강제 변환이 필요하지 않고 오직 ```@ConfigurationPropertiesBinding```에 자격이 있는 사용자 지정 변환에만 의존한다면 너의 ```ConversionService```에 사용자 지정 이름을 바꿀 수 있다.(You may want to rename your custom ConversionService if it’s not required for configuration keys coercion and only rely on custom converters qualified with @ConfigurationPropertiesBinding.)  
+
+#### 24.7.4 @ConfigurationProperties Validation
+스프링부트는 Spring의 ```@Validated```를 사용할때마다  ```@ConfigurationProperties``` 클래스들의 유효성검사를 시도할 것이다. JSR-303 ```javax.validation``` 제약 어노테이션을 직접 너의 configuration class에 사용할 수 있다. 준수하는 JSR-303 구현이 클래스 경로에 있는지 확인한 다음 필드에 제한 주석을 추가하면됩니다.  
+```java
+@ConfigurationProperties(prefix="foo")
+@Validated
+public class FooProperties {
+
+  @NotNull
+  private InetAddress remoteAddress;
+
+  //...
+}
+```
+중첩 된 속성의 값을 확인하려면 연관된 필드에 주석을 달아 ```@Valid``` 유효성 검사를 트리거해야합니다. 예를 들어, 위의 FooProperties 예제를 기반으로 작성하십시오  
+```java
+@ConfigurationProperties(prefix="connection")
+@Validated
+public class FooProperties {
+
+  @NotNull
+  private InetAddress remoteAddress;
+
+  @Valid
+  private final Security security = new Security();
+
+  // ...  getters and setters
+
+  public static class Security {
+    
+    @NotEmpty
+    public String username;
+    
+    // ...
+  }
+}
+```
+```configurationProperteisValidator```라고 정의된 빈을 생성함으로써 사용자정의 스프링 ```Validator```를 추가할 수 있다. ```@Bean``` 메서드는 ```static```으로 선언되어야만 한다. configuration properties validator 는 어플리케이션 생명주기의 매우 이른 시점에 생성되고 ```@Bean```메서드를 static으로 선언하면 ```@Configuration``클래스 를 인스턴스화하지 않고도 Bean을 만들 수 있습니다. 이렇게하면 초기 인스턴스 생성으로 인해 발생할 수있는 문제를 피할 수 있습니다.  
+The ```spring-boot-actuator``` module includes an endpoint that exposes all ```@ConfigurationProperties``` beans. Simply point your web browser to ```/configprops``` or use the equivalent JMX endpoint.
+
+#### 24.7.5 @ConfigurationProperties vs. @Value
+```@Value```는 핵심 컨테이너 기능이며 type-safe Configuration Properties와 동일한 기능을 제공하지 않습니다. 아래에 ```@ConfigurationProperties``` 및 ```@Value```에서 지원되는 기능이 요약되어 있습니다.  
+```
+Relaxed binding   @ConfigurationProperties(O)     @Value(X)  
+Meta-data support     @ConfigurationProperties(O)     @Value(X)  
+Spel evaluation     @ConfigurationProperties(X)     @Value(O)  
+```
+자신의 구성 요소에 대한 구성 키 세트를 정의한 경우 ```@ConfigurationProperties``` 주석이 달린 POJO로 그룹화하는 것이 좋습니다. 또한 ```@Value```는 느슨한 바인딩을 지원하지 않으므로 환경 변수를 사용하여 값을 제공해야하는 경우에는 적합하지 않습니다.
+마지막으로 ```SpEL``` 표현식을 ```@Value```에 작성할 수있는 동안 이러한 표현식은 응용 프로그램 속성 파일 에서 처리되지 않습니다 .
