@@ -1,0 +1,54 @@
+## Executors 유틸리티 클래스
+#### ExecuterService = Executors.newFixedThreadPool(int nThreads)
+최대 지정한 개수 만큼의 쓰레드를 가질 수 있는 쓰레드 풀을 생성, 실제 생성되는 객체는 ThreadPoolExecutor 객체이다.   
+항상 일정한 쓰레드 개수를 유지한다. 쓰레드가 유휴상태이더라도 제거하지 않고 유지한다.   
+다만 작업도중 비정상적으로 쓰레드가 종료하는 경우에는 쓰레드를 추가로 생성하며, nThreads 개수보다 1개 더 생길 수도 있다.   
+
+#### ScheduledExecutorService = Executors.newScheduledThreadPool(int corePoolSize)
+지정한 개수만큼 쓰레드가 유지되는 스케줄 가능한 쓰레드 풀을 생성한다. 실제 생성되는 객체는 ScheduledThreadPoolExecutor 객체이다.   
+
+#### ExecutorService = Executors.newSingleThreadExecutor()
+하나의 쓰레드만 사용하는 ExecutorService를 생성한다.   
+항상 1개의 쓰레드만 동작한다. 따라서 쓰레드가 동작중일 경우 나머지 작업은 모든 큐에서 대기하며, 순서대로 하나씩 실행된다. 만약 비정상적으로 쓰레드가 종료되는 경우, 새로 쓰레드를 생성하고 남은 작업을 계속 한다.   
+
+#### ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
+하나의 쓰레드만 사용하는 ScheduledExecutorService를 생성한다. 일정시간 이후에 실행되거나 주기적으로 작업을 실행할 수 있으며. 쓰레드의 수가 고정되어있는 형태의 Executor.Timer 클래스의 기능과 유사하다.   
+
+#### ExecutorService = Executors.newCachedThreadPool()
+필요할 때 마다 쓰레드를 생성하는 쓰레드 풀을 생성한다. 이미 생성된 쓰레드의 경우 재사용된다.   
+실제 생성되는 객체는 ThreadPoolExecutor 객체이다. 쓰레드 개수에 제한이 없이 필요한 경우 계속 쓰레드 수가 증가한다. 다만 일정 시간(60초)동안 사용하지 않는(idle) 쓰레드는 종료된다.   
+필요없는 쓰레드를 제거하므로 서버 리소스(memory)는 적게 사용하지만, 쓰레드 생성과 삭제를 반복하므로 작업 부하가 불규칙적인 경우 비효율적이다.
+
+#### CopyOnWriteArrayList
+CopyOnWrite가 말해주는 것처럼 read(select) 시는 아무런 동기화 문제가 없기 때문에 놔두고 변경이 일어날 경우 객체를 clone해서 다루자는 전략. 따라서 읽기 행위가 많이 일어나는 곳에서 사용하기 좋다.   
+
+#### BlockingQueue
+보통 생산자 - 소비자 패턴에서 활용되는 큐로 많이 사용된다. 이 큐는 멀티쓰레드 환경에서 대표할만한 컬렉션이다.   
+소비자가 꺼내어 사용할동안 생산자는 멈춰있고, 생산자가 넣을동안 소비자는 멈춰있어야한다.   
+
+#### ConcurrentHashMap
+ConcurrentHashMap은 Map의 일부에만 Lock을 걸기 때문에 HashTable과 synchronized Map 보다 효율적이다.   
+
+#### Runnable : 결과값을 리턴하지 않는다 - void run()
+
+#### Callable : 결과값을 리턴한다. - V call()
+
+#### Future : Callable의 리턴값은 실행시키자마자 얻을 수 있는게 아니라 미래에 얻게 된다. 그 값을 받을 수 있는 인터페이스
+
+#### ThreadLocal
+함수 안의 로컬 변수는 쓰레드마다 고유하게 가질 수 있다. 쓰레드마다 고유의 변수를 해당 함수의 안 뿐만 아니라, 클래스의 정적 멤버등으로 생성하여 각각의 쓰레드가 다른 곳에서 사용하고 싶을 때 사용한다.   
+ThreadLocal은 한 쓰레드에서 실행되는 코드가 동일한 객체를 사용할 수 있도록 해주기 때문에 쓰레드와 관련된 코드에서 <b>파라미터를 사용하지 않고 객체를 전파하기 위한 용도</b>로 주로 사용되며, 주요 용도는 다음과 같다.   
+ - 사용자 인증 정보 전파 : Spring Security에서는 ThreadLocal을 이용해서 사용자 인증 정보를 전파한다.   
+ - Transaction Context 전파 : 트랜잭션 매니저는 트랜잭션 컨텍스트를 전파하는데 ThreadLocal을 사용한다.   
+ - Thread Safe 해야 하는 데이터 보관   
+
+주의 사항 : 쓰레드 풀 환경에서 ThreadLocal을 사용하는 경우 ThreadLocal 변수에 보관된 데이터의 사용이 끝나면 반드시 해당 데이터를 삭제해 주어야한다. 그렇지 않을 경우 재사용되는 쓰레드가 올바르지 않은 데이터를 참조할 수 있다.  
+
+#### CountDownLatch
+모든 쓰레드(task)가 종료되면, 호출 될 필요가 있는 곳에 사용된다. 관련 쓰레드들의 이벤트들을 감지하기 위해 사용한다.   
+
+#### CyclicBarrier
+모든 쓰레드가 종료가 아니라 블럭되면, 호출 될 필요가 있는 곳에 사용된다.   
+다른 쓰레드를 기다리기 위해 사용한다고 볼 수 있다.   
+하마(HAMA)라는 분산 머신러닝에 사용되는 오픈소스가 있는데, BSP 알고리즐을 사용한다. BSP(Binary Space Partitioning)란 각각의 컴퓨터가 일을 하고, 자신의 일이 끝나면 멈춰있게 된다, 모든 컴퓨터들이 멈춰있게되면 서로 커뮤니케이션하는 구조인데, 전체 컴퓨터들의 분산 락을 걸어주는 것과 비슷하다. 분산 락은 Zookeeper라는 오픈소스를 사용한다.   
+
