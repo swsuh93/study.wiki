@@ -140,3 +140,44 @@ String<String> stream = Files.lines(Path path);
 Stream<Object> stream = Stream.empty();
 System.out.println(stream.count()); // 스트림의 요소의 총 개수를 출력함 -> 0
 ```
+
+### 스트림의 중개 연산(intermediate operation)
+스트림 API에 의해 생성된 초기 스트림은 중개 연산을 통해 또 다른 스트림으로 변환됩니다.   
+이러한 중개 연산은 스트림을 전달받아 스트림을 반환하므로, 중개 연산은 연속으로 연결해서 사용할 수 있습니다.   
+또한, 스트림의 중개 연산은 필터-맵(filter-map) 기반의 API를 사용함으로 지연(lazy) 연산을 통해 성능을 최적화할 수 있습니다.   
+스트림 API에서 사용할 수 있는 대표적인 중개 연산과 그에 따른 메소드는 다음과 같습니다.   
+1. 스트림 필터링 : filter(), distinct()
+2. 스트림 변환 : map(), flatMap()
+3. 스트림 제한 : limit(), skip()
+4. 스트림 정렬 : sorted()
+5. 스트림 연산 결과 확인 : peek()
+
+### 스트림 필터링
+filter() 메소드는 해당 스트림에서 주어진 조건(predicate)에 맞는 요소만으로 구성된 새로운 스트림을 반환합니다.   
+또한, distinct() 메소드는 해당 스트림에서 중복된 요소가 제거된 새로운 스트림을 반환합니다.   
+distinct() 메소드는 내부적으로 Object 클래스의 equals() 메소드를 사용하여 요소의 중복을 비교합니다.   
+<b>예제</b>
+```java
+IntStream stream1 = IntStream.of(7, 5, 5, 2, 1, 2, 3, 5, 4, 6);
+IntStream stream2 = IntStream.of(7, 5, 5, 2, 1, 2, 3, 5, 4, 6);
+
+// 스트림에서 중복된 요소를 제거함.
+stream1.distinct().forEach(e -> System.out.print(e + " "));
+// 7 5 2 1 3 4 6
+System.out.println();
+
+// 스트림에서 홀수만을 골라냄.
+stream2.filter(n -> n % 2 != 0).forEach(e -> System.out.print(e + " "));
+// 7 5 5 1 3 5
+```
+
+### 스트림 변환
+map() 메소드는 해당 스트림의 요소들을 주어진 함수에 인수로 전달하여, 그 반환값들로 이루어진 새로운 스트림을 반환합니다.   
+만약 해당 스트림의 요소가 배열이라면, flatMap() 메소드를 사용하여 각 배열의 각 요소의 반환값을 하나로 합친 새로운 스트림을 얻을 수 있습니다.   
+다음 예제는 문자열로 이루어진 스트림을 map() 메소드를 이용하여 각 문자열의 길이로 이루어진 스트림으로 반환하는 예제입니다.   
+<b>예제</b>
+```java
+Stream <String> stream = Stream.of("HTML", "CSS", "JAVA", "JAVASCRIPT");
+stream.map(s -> s.length()).forEach(System.out::println);
+// 4\n 3\n 4\n 10
+```
